@@ -52,4 +52,6 @@ brews:
   - repository:
       owner: Soli0222
       name: homebrew-exiforge
-      token: "{{ .Env.APP_TOKEN }}"
+      git:
+        url: ssh://git@github.com/Soli0222/homebrew-exiforge.git
+        private_key: "{{ .Env.HOMEBREW_TAP_PRIVATE_KEY }}"

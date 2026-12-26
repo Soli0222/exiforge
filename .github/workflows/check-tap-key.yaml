@@ -1,0 +1,30 @@
+name: Check Homebrew tap deploy key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check tap authentication without changing the tap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KEY"
+          key="$(mktemp)"
+          hosts="$(mktemp)"
+          trap 'rm -f "$key" "$hosts"' EXIT
+          chmod 600 "$key"
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts -F /dev/null"
+          git clone --depth=1 ssh://git@github.com/Soli0222/homebrew-exiforge.git "$RUNNER_TEMP/tap-check"
+          git -C "$RUNNER_TEMP/tap-check" push --dry-run origin HEAD
+          echo 'Tap SSH authentication and push dry-run succeeded; no refs changed.' >> "$GITHUB_STEP_SUMMARY"

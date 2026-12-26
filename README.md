@@ -164,6 +164,12 @@ This project uses the following Go packages:
 - [`github.com/schollz/progressbar/v3`](https://pkg.go.dev/github.com/schollz/progressbar/v3) - Library for displaying a progress bar during file processing
 - [`github.com/spf13/cobra`](https://pkg.go.dev/github.com/spf13/cobra) - Library for building command line interfaces
 
+## Release credentials
+
+Binary publication uses the repository's `GITHUB_TOKEN`. Homebrew formula publication uses an unencrypted SSH deploy key with write access **only** to `Soli0222/homebrew-exiforge`, registered as the `HOMEBREW_TAP_PRIVATE_KEY` Actions secret in this repository. The shared GoReleaser workflow does not create an App token or use Renovate credentials. Register the deploy key and secret before switching the release workflow.
+
+The formula remains a Homebrew formula, not a cask. GoReleaser publishes it through `brews.repository.git`; `GITHUB_TOKEN` is not used to write to the tap.
+
 ## License
 
 This project is licensed under the MIT License. See the LICENSE file for details.
